@@ -1,0 +1,78 @@
+{
+  "name": "slop-linter",
+  "version": "0.1.0",
+  "description": "Finds AI slop in your copy: ESLint and oxlint rules, plus a live overlay for the running page.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthewdonsemail-lab/slop-linter.git"
+  },
+  "bin": {
+    "slop-linter": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "auto.d.ts",
+    "data/OFL.txt",
+    "NOTICE.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint.d.ts",
+      "default": "./dist/eslint.js"
+    },
+    "./oxlint": {
+      "types": "./dist/oxlint.d.ts",
+      "default": "./dist/oxlint.js"
+    },
+    "./auto": {
+      "types": "./auto.d.ts",
+      "default": "./dist/auto.global.js"
+    }
+  },
+  "scripts": {
+    "prepare": "tsdown",
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test \"test/*.test.ts\"",
+    "example": "vite example"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  },
+  "devDependencies": {
+    "@types/estree": "^1.0.11",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.77.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "bippy": "^0.7.3",
+    "eslint": "^10.17.0",
+    "oxlint": "^1.99.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.12",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  },
+  "peerDependencies": {
+    "eslint": ">=9",
+    "oxlint": ">=1.60"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    }
+  }
+}

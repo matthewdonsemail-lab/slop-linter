@@ -1,0 +1,5 @@
+# Where the parts come from
+
+- **The phrase rules** (`data/phrases.json`, and the hooks and frames in `src/core/findSlop.ts`) are read out of the Slop Sans font that ships in [slop-sans-extension](https://github.com/NousResearch/slop-sans-extension) by Nous Research (MIT). [Slop Sans](https://github.com/context-dot-dev/slopsans) is by [Context.dev](https://www.context.dev), built with [DualDet-v3-9B](https://huggingface.co/ecogpt/dualdet-v3-9b) by [EcoGPT](https://ecogpt.com). The font is under the SIL Open Font License, so the phrase data stays under it too: [data/OFL.txt](data/OFL.txt).
+- **The page overlay** follows the design of [React Scan](https://github.com/aidenybai/react-scan) by Aiden Bai and Million Software (MIT): outlines labelled with component names, and a toolbar. `slop-linter scan` follows `react-doctor scan`. No code is copied from either.
+- **Finding components and source lines** uses [bippy](https://github.com/aidenybai/bippy) by Aiden Bai (MIT), which is bundled into `dist/auto.global.js`.
