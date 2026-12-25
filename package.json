@@ -1,5 +1,5 @@
 {
-  "name": "slop-linter",
+  "name": "@listeningkit/slop-linter",
   "version": "0.1.0",
   "description": "Finds AI slop and hard-to-read colours in your code and on the page you have running.",
   "keywords": [

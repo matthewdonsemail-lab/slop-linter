@@ -109,7 +109,7 @@ export function App() {
             <h2 data-wipe="">Run it on your site.</h2>
             <p>Free, open source and MIT licensed.</p>
             <div className="row">
-              <Command>npx slop-linter scan</Command>
+              <Command>npx @listeningkit/slop-linter scan</Command>
               <a className="button outline" href={`${REPO}/issues`}>
                 Report a problem
               </a>

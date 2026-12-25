@@ -67,7 +67,7 @@ try {
   while (!printed.includes("#767676") && Date.now() < until) await new Promise((done) => setTimeout(done, 100));
   await new Promise((done) => setTimeout(done, 300));
   scan.kill();
-  await terminal(browser, "npx slop-linter scan", printed, "scan.png");
+  await terminal(browser, "npx @listeningkit/slop-linter scan", printed, "scan.png");
 
   // The page itself, with the list open.
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2 });
