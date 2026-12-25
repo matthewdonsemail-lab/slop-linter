@@ -14,7 +14,7 @@
     "linter",
     "react"
   ],
-  "homepage": "https://matthewdonsemail-lab.github.io/slop-linter/",
+  "homepage": "https://slop-linter.pages.dev/",
   "bugs": "https://github.com/matthewdonsemail-lab/slop-linter/issues",
   "type": "module",
   "license": "MIT",
@@ -56,7 +56,9 @@
     "test": "npm run site && node --test \"test/*.test.ts\"",
     "example": "vite example",
     "site": "npm run build && vite build site",
-    "site:dev": "npm run build && vite site"
+    "site:dev": "npm run build && vite site",
+    "site:deploy": "npm run site && npx wrangler@4 pages deploy site-dist --project-name slop-linter --branch main",
+    "pictures": "npm run site && node scripts/takePictures.ts"
   },
   "engines": {
     "node": ">=22.18"

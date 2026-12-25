@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  // Relative, so it works under github.io/slop-linter/ and on a domain of its own.
+  // Relative, so it works on slop-linter.pages.dev and under github.io/slop-linter/.
   base: "./",
   plugins: [react()],
   build: {

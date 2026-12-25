@@ -2,25 +2,42 @@
 
 Finds AI slop and hard-to-read colours, in your code and on the page you have running.
 
-**[Try it in your browser](https://matthewdonsemail-lab.github.io/slop-linter/)**. Built on [Teknium's Slop Sans extension](https://github.com/NousResearch/slop-sans-extension).
+**[Try it in your browser](https://slop-linter.pages.dev/)**. Built on [Teknium's Slop Sans extension](https://github.com/NousResearch/slop-sans-extension).
 
 ![The example app with slop underlined in red, each block outlined and labelled with its React component, and a list of findings with file and line](docs/overlay.png)
-
-It looks for 8,920 stock phrases ("in today's fast-paced world"), 17 hooks ("here's the thing") and the "it's not just X, it's Y" frame, including the clipped "Not a dump. A plan.". Those rules are the ones inside the extension. On a running page it also finds text that's too faint for its background, and tells you the nearest colour that works.
 
 ```sh
 npm install -D slop-linter
 ```
 
+## How it works
+
+**1. Start your app, then run `npx slop-linter scan`.** It finds your dev server and opens the page in Chrome. The terminal prints each problem, the component that wrote it, and the file and line.
+
+![The terminal after a scan: six findings, each with its component, file and line](docs/scan.png)
+
+**2. Look at the page.** That's the picture at the top. Slop gets a red squiggle, and text that's hard to read gets a dotted orange line. Every block with a problem is outlined and labelled with its component. Click the count in the corner for the list, and click a line to jump to it.
+
+**3. Fix it and watch the mark go.** It keeps up as the page changes, as you move between pages and as you type. For a colour, it gives you the nearest one that works.
+
+![The colour checker on the website: grey text at 3.57:1, and the same text fixed at 4.55:1](docs/colours.png)
+
+**4. Keep it out.** The same rules run in ESLint and oxlint, so your editor marks slop as you write it, and CI can fail the build.
+
+![oxlint printing the same slop, with file, line and column](docs/oxlint.png)
+
+### What it looks for
+
+- **8,920 stock phrases**, like "in today's fast-paced world"
+- **17 hooks**, like "here's the thing"
+- **The "it's not just X, it's Y" frame**, including the clipped "Not a dump. A plan."
+- **Text that's too faint** for what's behind it, on a running page
+
+The first three are the rules inside the extension. To see them on your own words, paste some into [the website](https://slop-linter.pages.dev/#try). Nothing you type leaves the page.
+
+![The website with a launch post pasted in, three phrases underlined and listed](docs/try.png)
+
 ## On the running page
-
-Start your app, then:
-
-```sh
-npx slop-linter scan
-```
-
-Chrome opens with the slop underlined. Every block that has some is outlined and labelled with the component that wrote it. Click the count in the corner for the list, and click a line to jump to it. It keeps up as the page changes, as you move between pages and as you type. The terminal prints each one with its file and line.
 
 | | |
 | --- | --- |
@@ -96,7 +113,10 @@ npm install
 npm test          # builds, then runs everything, including a real Chrome on example/
 npm run example   # the sloppy example app
 npm run site:dev  # the website, in site/
+npm run pictures  # retakes the pictures in this file
 ```
+
+The website is on Cloudflare Pages. `npm run site:deploy` updates it, once you've signed in with `npx wrangler login`.
 
 `src/core` finds slop in a string. `src/plugin` feeds it code, and `src/live` feeds it the page.
 
