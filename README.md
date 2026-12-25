@@ -43,7 +43,7 @@ The first three are the rules inside the extension. To see them on your own word
 
 | | |
 | --- | --- |
-| `slop-linter scan` | Finds your dev server: Next.js, Vite, TanStack Start, Remix, Astro or webpack |
+| `slop-linter scan` | Finds your dev server: Next.js, Vite, TanStack Start, Remix, Astro or webpack. If it can't tell which running app is yours, it asks for the address |
 | `slop-linter scan localhost:4000` | Uses this address |
 | `slop-linter scan --cdp http://127.0.0.1:9222` | Uses a browser you already have open, started with `--remote-debugging-port=9222` |
 | `slop-linter scan --json` | Checks one page without a window, prints JSON, and exits 1 if it finds anything |
@@ -80,14 +80,23 @@ The build fails when it finds something. Use your own server and address.
 
 ## ESLint
 
+Add it to the config you have:
+
 ```js
 // eslint.config.js
 import slop from "@listeningkit/slop-linter/eslint";
 
-export default [slop.configs.recommended];
+export default [
+  // ...what you already have
+  slop.configs.recommended,
+];
 ```
 
+ESLint skips `.jsx`, `.ts` and `.tsx` files until a config names them. Next.js's config already does. If yours doesn't, or you don't have ESLint yet, use oxlint: it reads them all without extra setup.
+
 ## oxlint
+
+Run `npm install -D oxlint`, put this in `.oxlintrc.json`, then run `npx oxlint src`:
 
 ```json
 {

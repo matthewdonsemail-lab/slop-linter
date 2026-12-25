@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { chromium, type Browser, type Page } from "playwright-core";
@@ -124,4 +126,24 @@ test("cli prints json and exits 1 when there is slop", async () => {
   );
   assert.equal(code, 1);
   assert.deepEqual(brief(JSON.parse(stdout)), ON_LOAD);
+});
+
+test("cli picks the app in this folder when another one is running", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "slop-linter-"));
+  await writeFile(join(folder, "package.json"), '{"name":"mine","devDependencies":{"vite":"8"}}');
+  await writeFile(join(folder, "index.html"), "<title>mine</title><p>Here's the thing about bees.</p>");
+  // Both start at Vite's usual port, so the second one has to move up.
+  const other = await createServer({ root: join(root, "example"), logLevel: "error" });
+  await other.listen();
+  const mine = await createServer({ root: folder, configFile: false, logLevel: "error" });
+  await mine.listen();
+  try {
+    const stderr = await new Promise<string>((done) =>
+      execFile(process.execPath, [join(root, "dist/cli.js"), "scan", "--json"], { cwd: folder }, (_, __, stderr) => done(stderr)),
+    );
+    assert.match(stderr, /\(mine\)/);
+  } finally {
+    await Promise.all([mine.close(), other.close()]);
+    await rm(folder, { recursive: true, force: true });
+  }
 });

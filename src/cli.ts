@@ -34,43 +34,73 @@ const SETTLE_MS = 1000;
 
 class UsageError extends Error {}
 
-async function findDevServer(): Promise<string> {
-  const manifest = await readFile(join(process.cwd(), "package.json"), "utf8").then(JSON.parse, () => ({}));
-  const installed = { ...manifest.dependencies, ...manifest.devDependencies };
-  const framework = PORTS.find(([dependency]) => dependency in installed);
-  // A dev server moves up a port when its own is taken.
-  const first = framework ? [framework[2], framework[2] + 1] : [];
-  const ports = [...new Set([...first, ...PORTS.map(([, , port]) => port)])];
+interface Answer {
+  url: string;
+  title: string;
+  /** Whether it's the app in this folder. Undefined when the server doesn't say. */
+  ours?: boolean;
+}
 
-  const answers = await Promise.all(
-    ports.map(async (port) => {
-      const url = `http://localhost:${port}`;
-      try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-        await response.body?.cancel();
-        return response.headers.get("content-type")?.includes("text/html") ? url : undefined;
-      } catch {
-        return undefined;
-      }
-    }),
-  );
-  const url = answers.find(Boolean);
-  if (!url) {
-    throw new UsageError(`No ${framework?.[1] ?? "dev"} server found on ports ${ports.join(", ")}. Start your app, or pass its url.`);
+/** Next writes down where its dev server is, so another app on port 3000 can't be mistaken for it. */
+async function nextUrl(): Promise<string | undefined> {
+  try {
+    const { pid, appUrl } = JSON.parse(await readFile(join(process.cwd(), ".next/dev/lock"), "utf8"));
+    process.kill(pid, 0); // Throws when that server has stopped.
+    return appUrl;
+  } catch {
+    return undefined;
   }
-  return url;
+}
+
+async function ask(url: string, manifest: string): Promise<Answer | undefined> {
+  const get = (path: string) => fetch(url + path, { signal: AbortSignal.timeout(5000) });
+  try {
+    const page = await get("");
+    if (!page.headers.get("content-type")?.includes("text/html")) return undefined;
+    const title = /<title[^>]*>([^<]*)/i.exec(await page.text())?.[1].trim() ?? "";
+    // Vite serves the files in its folder, so its package.json says whose server it is.
+    const theirs = await get("/package.json").then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.text() : undefined), () => undefined);
+    return { url, title, ours: theirs === undefined ? undefined : theirs === manifest };
+  } catch {
+    return undefined;
+  }
+}
+
+const named = ({ url, title }: Answer) => (title ? `${url} (${title})` : url);
+
+async function findDevServer(): Promise<Answer> {
+  const manifest = await readFile(join(process.cwd(), "package.json"), "utf8").catch(() => "{}");
+  const { dependencies, devDependencies } = JSON.parse(manifest);
+  const framework = PORTS.find(([dependency]) => dependency in { ...dependencies, ...devDependencies });
+  if (framework?.[0] === "next") {
+    const url = await nextUrl();
+    const answer = url && (await ask(url, manifest));
+    if (answer) return answer;
+  }
+
+  // A dev server moves up a port when its own is taken.
+  const first = framework ? [0, 1, 2, 3].map((up) => framework[2] + up) : [];
+  const ports = [...new Set([...first, ...PORTS.map(([, , port]) => port)])];
+  const answers = (await Promise.all(ports.map((port) => ask(`http://localhost:${port}`, manifest)))).filter((a) => a !== undefined);
+  const mine = answers.find((a) => a.ours);
+  if (mine) return mine;
+  const maybe = answers.filter((a) => a.ours === undefined);
+  if (maybe.length === 1) return maybe[0];
+  // Scanning somebody else's app would report this one as clean.
+  if (maybe.length > 1) throw new UsageError(`More than one app is running. Pass the url of yours:\n${maybe.map((a) => `  ${named(a)}`).join("\n")}`);
+  throw new UsageError(`No ${framework?.[1] ?? "dev"} server found on ports ${ports.join(", ")}. Start your app, or pass its url.`);
 }
 
 async function openBrowser(cdp: string | undefined, headless: boolean): Promise<Browser> {
   if (cdp) return chromium.connectOverCDP(cdp);
-  for (const channel of ["chrome", "msedge"]) {
+  for (const channel of ["chrome", "msedge", "chromium"]) {
     try {
       return await chromium.launch({ channel, headless });
     } catch (error) {
-      if (!/not found|isn't installed/i.test(String(error))) throw error;
+      if (!/not found|isn't installed|doesn't exist/i.test(String(error))) throw error;
     }
   }
-  throw new UsageError("Chrome isn't installed. Install it, or pass --cdp <url> for a browser that is already open.");
+  throw new UsageError("Chrome isn't installed. Install it, run npx playwright-core install chromium, or pass --cdp <url> for a browser that is already open.");
 }
 
 /** The tab already showing the app when we joined someone's browser, otherwise a new one. */
@@ -102,10 +132,11 @@ function print(slop: LiveSlop) {
 }
 
 async function scan(target: string | undefined, { cdp, json }: { cdp?: string; json?: boolean }): Promise<number> {
-  const url = target ? new URL(/^https?:/.test(target) ? target : `http://${target}`).href : await findDevServer();
+  const app: Answer = target ? { url: new URL(/^https?:/.test(target) ? target : `http://${target}`).href, title: "" } : await findDevServer();
+  const { url } = app;
   const script = await readFile(fileURLToPath(new URL("auto.global.js", import.meta.url)), "utf8");
   // On stderr so --json stays clean, and always, because a guessed url can be some other app.
-  console.error(`Scanning ${url}`);
+  console.error(`Scanning ${named(app)}`);
   const browser = await openBrowser(cdp, Boolean(json));
   try {
     const context = (cdp && browser.contexts()[0]) || (await browser.newContext({ viewport: json ? undefined : null }));
