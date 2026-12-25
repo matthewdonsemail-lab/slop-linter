@@ -64,6 +64,13 @@ const FRAMES = [
 const LETTER = `[a-z${UNKNOWN}]`;
 const GAP = `[a-z${UNKNOWN} '-]`;
 
+/**
+ * "Not a scan dump. A plan.": the same frame with the subject and verb cut off. The font doesn't
+ * know this one. "Not" has to open the sentence and the second half has to be short, so an ordinary
+ * "Not a single test failed. The build was fine on Monday." is left alone.
+ */
+const CLIPPED = `(?<=(?:^|[.!?:;"'\`>(\\n\\0]) ?)not (?:an?|the|just|another|your) ${GAP}{2,28}?[.,;] (?:just )?(?:an?|the|your) ${GAP}{2,24}(?=[.!"'\`<)]|$)`;
+
 const escape = (text: string) => text.replace(/[.?]/g, "\\$&");
 const frame = ([from, to]: string[], min: number, max: number) => `${escape(from)}${GAP}{${min},${max}}?${escape(to)}`;
 
@@ -72,6 +79,7 @@ const OPENERS = new RegExp(
     `(?<hook>${HOOKS.map((hook) => escape(hook) + (hook.endsWith("?") ? "" : `(?! ${LETTER})`)).join("|")})|` +
     [...NOT_JUST.map((pair) => frame(pair, 1, 32)), ...FRAMES.map((pair) => frame(pair, 2, 28))]
       .map((source) => `${source}(?!${LETTER})`)
+      .concat(CLIPPED)
       .join("|") +
     `)(?!${LETTER})`,
   "g",

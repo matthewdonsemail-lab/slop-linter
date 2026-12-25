@@ -4,7 +4,7 @@ Finds AI slop in your copy, in your code and on the page you have running.
 
 ![The example app with slop underlined in red, each block outlined and labelled with its React component, and a list of findings with file and line](docs/overlay.png)
 
-It looks for 8,920 stock phrases ("in today's fast-paced world"), 17 hooks ("here's the thing") and the "it's not just X, it's Y" frame. The rules are the ones inside [slop-sans-extension](https://github.com/NousResearch/slop-sans-extension).
+It looks for 8,920 stock phrases ("in today's fast-paced world"), 17 hooks ("here's the thing") and the "it's not just X, it's Y" frame, including the clipped "Not a dump. A plan.". The rules are the ones inside [slop-sans-extension](https://github.com/NousResearch/slop-sans-extension).
 
 It isn't on npm yet, so install it from GitHub:
 

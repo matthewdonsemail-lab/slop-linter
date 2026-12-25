@@ -44,6 +44,15 @@ test("contrast frames", () => {
   check(`[It's not just ${UNKNOWN}, it's] a movement.`);
 });
 
+test("the clipped contrast frame", () => {
+  check("[Not a scan dump. A plan].");
+  check("title: '[Not a breach search. A plan].'");
+  check("We tried it. [Not a tool, a teammate].");
+  check("It is not a plan. A plan has dates.");
+  check("Not a single test failed. The build that broke on Monday was a different one entirely.");
+  check("Not now. A colleague is asking.");
+});
+
 test("names its rule", () => {
   const rules = findSlop("Let that sink in. It's not about speed, it's about trust. Moreover, no.").map((s) => s.rule);
   assert.deepEqual(rules, ["no-hook-phrase", "no-contrast-frame", "no-stock-phrase"]);
