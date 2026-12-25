@@ -4,7 +4,7 @@ Finds AI slop and hard-to-read colours, in your code and on the page you have ru
 
 **[Try it in your browser](https://slop-linter.pages.dev/)**. Built on [Teknium's Slop Sans extension](https://github.com/NousResearch/slop-sans-extension).
 
-![The website’s “How it works” scene: a page is scanned, sloppy lines are marked and listed, each one is fixed, and the pull request passes](docs/scroll.gif)
+![The website’s “How it works” scene: a page is scanned, sloppy lines are marked and listed, each one is fixed, and the pull request passes](https://slop-linter.pages.dev/docs/scroll.gif)
 
 ```sh
 npm install -D @listeningkit/slop-linter
@@ -14,19 +14,19 @@ npm install -D @listeningkit/slop-linter
 
 **1. Start your app, then run `npx @listeningkit/slop-linter scan`.** It finds your dev server and opens the page in Chrome. The terminal prints each problem, the component that wrote it, and the file and line.
 
-![The terminal after a scan: six findings, each with its component, file and line](docs/scan.png)
+![The terminal after a scan: six findings, each with its component, file and line](https://slop-linter.pages.dev/docs/scan.png)
 
 **2. Look at the page.** Slop gets a red squiggle, and text that's hard to read gets a dotted orange line. Every block with a problem is outlined and labelled with its component. Click the count in the corner for the list, and click a line to jump to it.
 
-![The example app with slop underlined in red, each block outlined and labelled with its React component, and a list of findings with file and line](docs/overlay.png)
+![The example app with slop underlined in red, each block outlined and labelled with its React component, and a list of findings with file and line](https://slop-linter.pages.dev/docs/overlay.png)
 
 **3. Fix it and watch the mark go.** It keeps up as the page changes, as you move between pages and as you type. For a colour, it gives you the nearest one that works.
 
-![The colour checker on the website: grey text at 3.57:1, and the same text fixed at 4.55:1](docs/colours.png)
+![The colour checker on the website: grey text at 3.57:1, and the same text fixed at 4.55:1](https://slop-linter.pages.dev/docs/colours.png)
 
 **4. Keep it out.** The same rules run in ESLint and oxlint, so your editor marks slop as you write it, and CI can fail the build.
 
-![oxlint printing the same slop, with file, line and column](docs/oxlint.png)
+![oxlint printing the same slop, with file, line and column](https://slop-linter.pages.dev/docs/oxlint.png)
 
 ### What it looks for
 
@@ -37,7 +37,7 @@ npm install -D @listeningkit/slop-linter
 
 The first three are the rules inside the extension. To see them on your own words, paste some into [the website](https://slop-linter.pages.dev/#try). Nothing you type leaves the page.
 
-![The website with a launch post pasted in, three phrases underlined and listed](docs/try.png)
+![The website with a launch post pasted in, three phrases underlined and listed](https://slop-linter.pages.dev/docs/try.png)
 
 ## On the running page
 
@@ -119,7 +119,7 @@ npm run pictures  # retakes the pictures in this file
 npm run gif       # records the GIF at the top, and needs ffmpeg
 ```
 
-The website is on Cloudflare Pages. `npm run site:deploy` updates it, once you've signed in with `npx wrangler login`.
+The website is on Cloudflare Pages. `npm run site:deploy` updates it, once you've signed in with `npx wrangler login`. The pictures in this file load from there too, so deploy it after you retake them.
 
 `src/core` finds slop in a string. `src/plugin` feeds it code, and `src/live` feeds it the page.
 
