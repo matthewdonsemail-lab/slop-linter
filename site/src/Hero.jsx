@@ -58,7 +58,7 @@ export function Hero() {
             slop-linter underlines stock AI phrases and hard-to-read colours, in your code and on the page you have running.
           </p>
           <div className="row">
-            <Command>npx slop-linter scan</Command>
+            <Command>npx @listeningkit/slop-linter scan</Command>
             <a className="button outline" href={REPO}>
               See the code
             </a>

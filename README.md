@@ -7,12 +7,12 @@ Finds AI slop and hard-to-read colours, in your code and on the page you have ru
 ![The website’s “How it works” scene: a page is scanned, sloppy lines are marked and listed, each one is fixed, and the pull request passes](docs/scroll.gif)
 
 ```sh
-npm install -D slop-linter
+npm install -D @listeningkit/slop-linter
 ```
 
 ## How it works
 
-**1. Start your app, then run `npx slop-linter scan`.** It finds your dev server and opens the page in Chrome. The terminal prints each problem, the component that wrote it, and the file and line.
+**1. Start your app, then run `npx @listeningkit/slop-linter scan`.** It finds your dev server and opens the page in Chrome. The terminal prints each problem, the component that wrote it, and the file and line.
 
 ![The terminal after a scan: six findings, each with its component, file and line](docs/scan.png)
 
@@ -53,8 +53,8 @@ Any website works. Component names need React, and file and line need a dev buil
 To keep it on whenever you develop, import it instead:
 
 ```js
-if (import.meta.env.DEV) import("slop-linter/auto"); // Vite
-if (process.env.NODE_ENV === "development") import("slop-linter/auto"); // Next.js, in a client component
+if (import.meta.env.DEV) import("@listeningkit/slop-linter/auto"); // Vite
+if (process.env.NODE_ENV === "development") import("@listeningkit/slop-linter/auto"); // Next.js, in a client component
 ```
 
 ## Colours
@@ -73,7 +73,7 @@ It says nothing when it can't be sure: text over a picture, gradient or running 
 - run: |
     npm run preview &
     npx wait-on http://localhost:4173
-    npx slop-linter scan localhost:4173 --json
+    npx @listeningkit/slop-linter scan localhost:4173 --json
 ```
 
 The build fails when it finds something. Use your own server and address.
@@ -82,7 +82,7 @@ The build fails when it finds something. Use your own server and address.
 
 ```js
 // eslint.config.js
-import slop from "slop-linter/eslint";
+import slop from "@listeningkit/slop-linter/eslint";
 
 export default [slop.configs.recommended];
 ```
@@ -91,7 +91,7 @@ export default [slop.configs.recommended];
 
 ```json
 {
-  "jsPlugins": ["slop-linter/oxlint"],
+  "jsPlugins": ["@listeningkit/slop-linter/oxlint"],
   "rules": {
     "slop/no-stock-phrase": "warn",
     "slop/no-hook-phrase": "warn",
