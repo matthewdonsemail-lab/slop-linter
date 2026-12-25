@@ -23,6 +23,7 @@ Scanning http://localhost:5173
 import slop from "@listeningkit/slop-linter/eslint";
 
 export default [
+  // ...what you already have
   slop.configs.recommended,
 ];`,
   },
