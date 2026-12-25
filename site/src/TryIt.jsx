@@ -33,7 +33,7 @@ export function TryIt() {
       <Heading id="try" title="Paste your copy.">
         It checks for 8,920 stock phrases, 17 hooks and the “it’s not X, it’s Y” line. Nothing you type leaves this page.
       </Heading>
-      <div className="try">
+      <div className="try" data-wipe="">
         <div>
           <div className="row samples">
             {Object.entries(SAMPLES).map(([name, sample]) => (

@@ -4,7 +4,7 @@ Finds AI slop and hard-to-read colours, in your code and on the page you have ru
 
 **[Try it in your browser](https://slop-linter.pages.dev/)**. Built on [Teknium's Slop Sans extension](https://github.com/NousResearch/slop-sans-extension).
 
-![The example app with slop underlined in red, each block outlined and labelled with its React component, and a list of findings with file and line](docs/overlay.png)
+![The website’s “How it works” scene: a page is scanned, sloppy lines are marked and listed, each one is fixed, and the pull request passes](docs/scroll.gif)
 
 ```sh
 npm install -D slop-linter
@@ -16,7 +16,9 @@ npm install -D slop-linter
 
 ![The terminal after a scan: six findings, each with its component, file and line](docs/scan.png)
 
-**2. Look at the page.** That's the picture at the top. Slop gets a red squiggle, and text that's hard to read gets a dotted orange line. Every block with a problem is outlined and labelled with its component. Click the count in the corner for the list, and click a line to jump to it.
+**2. Look at the page.** Slop gets a red squiggle, and text that's hard to read gets a dotted orange line. Every block with a problem is outlined and labelled with its component. Click the count in the corner for the list, and click a line to jump to it.
+
+![The example app with slop underlined in red, each block outlined and labelled with its React component, and a list of findings with file and line](docs/overlay.png)
 
 **3. Fix it and watch the mark go.** It keeps up as the page changes, as you move between pages and as you type. For a colour, it gives you the nearest one that works.
 
@@ -114,6 +116,7 @@ npm test          # builds, then runs everything, including a real Chrome on exa
 npm run example   # the sloppy example app
 npm run site:dev  # the website, in site/
 npm run pictures  # retakes the pictures in this file
+npm run gif       # records the GIF at the top, and needs ffmpeg
 ```
 
 The website is on Cloudflare Pages. `npm run site:deploy` updates it, once you've signed in with `npx wrangler login`.

@@ -53,6 +53,8 @@ export function DemoPage() {
       });
     }
     setFound((await window.slopLinter.scan()).length);
+    // Its list scrolls by itself, without moving the page.
+    document.querySelector("div[data-slop-linter]")?.setAttribute("data-lenis-prevent", "");
     const bar = document.querySelector("div[data-slop-linter]")?.shadowRoot.querySelector(".bar button");
     if (bar?.getAttribute("aria-expanded") === "false" && innerWidth > 900) bar.click();
   };
@@ -69,7 +71,7 @@ export function DemoPage() {
           {found !== undefined && `Found ${found}. The list is in the bottom right corner, and each block has its component’s name.`}
         </p>
       </div>
-      <div className="window">
+      <div className="window" data-wipe="">
         <div className="window-bar" aria-hidden="true">
           <i />
           <i />
