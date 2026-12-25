@@ -54,7 +54,7 @@ export function Colours() {
         AI loves pale grey on white. slop-linter works out what each piece of text really looks like on the page, tells you when
         it’s too faint and gives you the nearest colour that works.
       </Heading>
-      <div className="colours">
+      <div className="colours" data-wipe="">
         <div className="controls">
           <Picker label="Text" value={text} onChange={(next) => setPair([next, background])} />
           <Picker label="Background" value={background} onChange={(next) => setPair([text, next])} />

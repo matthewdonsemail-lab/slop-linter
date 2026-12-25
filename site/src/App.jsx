@@ -1,7 +1,10 @@
+import { useEffect } from "react";
 import { Colours } from "./Colours.jsx";
 import { DemoPage } from "./DemoPage.jsx";
 import { Hero } from "./Hero.jsx";
 import { Command, Heading, ORIGINAL, REPO } from "./parts.jsx";
+import { startScroll } from "./scroll.js";
+import { Story } from "./Story.jsx";
 import { TryIt } from "./TryIt.jsx";
 import { Ways } from "./Ways.jsx";
 
@@ -12,6 +15,7 @@ function Header() {
         slop-linter
       </a>
       <span>
+        <a href="#how">How it works</a>
         <a href="#try">Try it</a>
         <a href="#colours">Colours</a>
         <a href="#credit">Credit</a>
@@ -29,7 +33,7 @@ function Credit() {
         <a href="https://x.com/Teknium">Teknium</a> at Nous Research. It uses <a href="https://github.com/context-dot-dev/slopsans">Slop Sans</a>, a
         font by Context.dev that draws a squiggle under stock phrases by itself.
       </Heading>
-      <div className="versus">
+      <div className="versus" data-wipe="">
         <div>
           <h3>The extension</h3>
           <p>For reading other people’s pages.</p>
@@ -68,7 +72,7 @@ function Limits() {
       <Heading id="limits" title="What it can’t do.">
         A linter points at things. You still decide.
       </Heading>
-      <dl className="limits">
+      <dl className="limits" data-wipe="">
         <div>
           <dt>Prove AI wrote something</dt>
           <dd>People use these phrases too. Treat a squiggle as a line worth another look.</dd>
@@ -87,11 +91,13 @@ function Limits() {
 }
 
 export function App() {
+  useEffect(startScroll, []);
   return (
     <>
       <Header />
       <main id="top">
         <Hero />
+        <Story />
         <TryIt />
         <DemoPage />
         <Colours />
@@ -100,7 +106,7 @@ export function App() {
         <Limits />
         <section className="ending">
           <div className="wrap">
-            <h2>Run it on your site.</h2>
+            <h2 data-wipe="">Run it on your site.</h2>
             <p>Free, open source and MIT licensed.</p>
             <div className="row">
               <Command>npx slop-linter scan</Command>

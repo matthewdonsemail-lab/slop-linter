@@ -45,7 +45,7 @@ export function Ways() {
       <Heading id="ways" title="Three ways to run it.">
         Install it with <code>npm install -D slop-linter</code>. Use one, or all three.
       </Heading>
-      <ol className="ways">
+      <ol className="ways" data-wipe="">
         {WAYS.map(({ title, body, code }) => (
           <li key={title}>
             <h3>{title}</h3>

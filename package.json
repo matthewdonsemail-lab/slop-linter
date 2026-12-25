@@ -58,7 +58,8 @@
     "site": "npm run build && vite build site",
     "site:dev": "npm run build && vite site",
     "site:deploy": "npm run site && npx wrangler@4 pages deploy site-dist --project-name slop-linter --branch main",
-    "pictures": "npm run site && node scripts/takePictures.ts"
+    "pictures": "npm run site && node scripts/takePictures.ts",
+    "gif": "npm run site && node scripts/recordScroll.ts"
   },
   "engines": {
     "node": ">=22.18"
@@ -75,6 +76,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "bippy": "^0.7.3",
     "eslint": "^10.17.0",
+    "lenis": "^1.3.32",
     "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
