@@ -38,7 +38,8 @@ const ON_LOAD = [
   "Hero /src/App.jsx:21 It's not just a tool, it's",
   "Card /src/App.jsx:8 Here's the thing",
   "Features /src/App.jsx:30 game changer",
-  "App /src/App.jsx:57 Unlock the full potential",
+  "App /src/App.jsx:58 Unlock the full potential",
+  "Features /src/App.jsx:32 Prices go up in March.",
 ];
 
 test("finds slop on a running React app and who wrote it", async () => {
@@ -49,10 +50,10 @@ test("picks up copy that appears later, and what you type", async () => {
   await page.getByText("show more").click();
   await page.getByRole("textbox").fill("Moreover, hello");
   const found = brief(await scan());
-  assert.ok(found.includes("More /src/App.jsx:43 Let that sink in"), found.join("\n"));
-  assert.ok(found.includes("More /src/App.jsx:45 Moreover"), found.join("\n"));
+  assert.ok(found.includes("More /src/App.jsx:44 Let that sink in"), found.join("\n"));
+  assert.ok(found.includes("More /src/App.jsx:46 Moreover"), found.join("\n"));
   // The overlay repaints by itself, without anyone calling scan().
-  await page.getByRole("button", { name: "7 slop" }).waitFor();
+  await page.getByRole("button", { name: "7 slop 1 hard to read" }).waitFor();
 });
 
 test("paints squiggles without touching the page's markup", async () => {
@@ -63,11 +64,56 @@ test("paints squiggles without touching the page's markup", async () => {
 });
 
 test("the list opens, selects, and turns off", async () => {
-  await page.getByRole("button", { name: "7 slop" }).click();
+  await page.getByRole("button", { name: "7 slop 1 hard to read" }).click();
   await page.getByRole("button", { name: "game changer" }).click();
   assert.deepEqual(await page.evaluate(() => [...CSS.highlights.get("slop-selected")!].map(String)), ["game changer"]);
   await page.getByRole("button", { name: "turn off" }).click();
   assert.equal(await page.evaluate(() => CSS.highlights.get("slop")!.size), 0);
+  assert.equal(await page.getByRole("button", { name: "game changer" }).count(), 0);
+});
+
+test("says which colours are hard to read, and what to use instead", async () => {
+  const faint = (await scan()).filter((s) => s.rule === "no-faint-text");
+  assert.deepEqual(
+    faint.map((s) => s.contrast),
+    [{ color: "#b8b8b8", background: "#ffffff", ratio: 1.98, needed: 4.5, suggestion: "#767676" }],
+  );
+});
+
+test("only judges colours it can be sure of", async () => {
+  const other = await browser.newPage();
+  await other.addInitScript({ path: join(root, "dist/auto.global.js") });
+  await other.goto(url);
+  await other.evaluate(() => {
+    document.body.innerHTML = `
+      <style>
+        * { margin: 0; } body { background: #fff; color: #000; }
+        .hero { position: relative; height: 80px; } .hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .hero p { position: relative; } .veil { position: relative; } .veil::before { content: ""; position: absolute; inset: 0; background: #000; }
+        .veil p { position: relative; } ::placeholder { color: #ccc; }
+      </style>
+      <p style="color:#999">flag: grey on white</p>
+      <p style="color:#999;font-size:24px">flag: large but still under 3</p>
+      <p style="color:#888;font-size:24px">fine: large text needs less</p>
+      <p style="color:rgb(0 0 0 / .3)">flag: see-through black</p>
+      <div style="opacity:.3"><p>flag: faded by its parent</p></div>
+      <p style="color:oklch(0.8 0 0)">flag: a newer colour format</p>
+      <div style="background:#000"><p style="color:#fff">fine: white on black</p><p style="color:#444">flag: dark on black</p></div>
+      <div class="hero"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><p style="color:#fff">fine: over a picture</p></div>
+      <div style="background:linear-gradient(#000,#111)"><p style="color:#fff">fine: over a gradient</p></div>
+      <div class="veil"><p style="color:#fff">fine: over a drawn layer</p></div>
+      <p style="color:#fff">fine: invisible on purpose</p>
+      <button disabled style="color:#ccc;background:#fff">fine: switched off</button>
+      <p aria-hidden="true" style="color:#ccc">fine: decoration</p>
+      <input placeholder="flag: a pale placeholder">
+      <p data-slop-skip style="color:#ccc">fine: skipped</p>`;
+  });
+  const found = await other.evaluate(() => window.slopLinter!.scan());
+  await other.close();
+  assert.deepEqual(
+    found.map((s) => s.text),
+    ["flag: grey on white", "flag: large but still under 3", "flag: see-through black", "flag: faded by its parent", "flag: a newer colour format", "flag: dark on black", "flag: a pale placeholder"],
+  );
 });
 
 test("cli prints json and exits 1 when there is slop", async () => {

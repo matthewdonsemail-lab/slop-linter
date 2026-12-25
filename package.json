@@ -1,8 +1,21 @@
 {
   "name": "slop-linter",
   "version": "0.1.0",
-  "description": "Finds AI slop in your copy: ESLint and oxlint rules, plus a live overlay for the running page.",
-  "private": true,
+  "description": "Finds AI slop and hard-to-read colours in your code and on the page you have running.",
+  "keywords": [
+    "ai-slop",
+    "slop",
+    "copywriting",
+    "contrast",
+    "accessibility",
+    "wcag",
+    "eslint-plugin",
+    "oxlint",
+    "linter",
+    "react"
+  ],
+  "homepage": "https://matthewdonsemail-lab.github.io/slop-linter/",
+  "bugs": "https://github.com/matthewdonsemail-lab/slop-linter/issues",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -40,8 +53,10 @@
     "prepare": "tsdown",
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test \"test/*.test.ts\"",
-    "example": "vite example"
+    "test": "npm run site && node --test \"test/*.test.ts\"",
+    "example": "vite example",
+    "site": "npm run build && vite build site",
+    "site:dev": "npm run build && vite site"
   },
   "engines": {
     "node": ">=22.18"
@@ -50,6 +65,8 @@
     "playwright-core": "^1.66.1"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@types/estree": "^1.0.11",
     "@types/node": "^26.6.12",
     "@typescript-eslint/parser": "^8.77.0",

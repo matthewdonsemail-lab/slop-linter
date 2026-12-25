@@ -1,6 +1,15 @@
-import { findSlop, type Slop } from "../core/findSlop.ts";
+import type { Contrast } from "../core/contrast.ts";
+import { findSlop, type SlopRule } from "../core/findSlop.ts";
+import { createColorReader } from "./readColors.ts";
 
-export interface PageSlop extends Slop {
+export type LiveRule = SlopRule | "no-faint-text";
+
+export interface PageSlop {
+  rule: LiveRule;
+  /** The words it was found on. */
+  text: string;
+  /** Set when the rule is `no-faint-text`. */
+  contrast?: Contrast;
   /** The element the copy was read from: the block around it, or the field it sits in. */
   element: Element;
   /** The words on the page. Empty for form fields, which have no text nodes to point at. */
@@ -28,6 +37,12 @@ export function watchShadowRoots(onAttach: () => void) {
   };
 }
 
+/** Enough of a long sentence to know it by. */
+const brief = (text: string) => {
+  const words = text.trim().replace(/\s+/g, " ");
+  return words.length > 60 ? `${words.slice(0, 60).trimEnd()}…` : words;
+};
+
 interface Stretch {
   text: string;
   block: Element;
@@ -39,7 +54,11 @@ interface Stretch {
 export function scanPage(): { slop: PageSlop[]; roots: ShadowRoot[] } {
   const slop: PageSlop[] = [];
   const roots: ShadowRoot[] = [];
+  const fields: HTMLInputElement[] = [];
   let stretch: Stretch | undefined;
+  const colors = createColorReader();
+  /** Text nodes by the element that colours them, so one faint paragraph is one finding. */
+  const texts = new Map<Element, Text[]>();
 
   const flush = () => {
     if (!stretch) return;
@@ -51,7 +70,7 @@ export function scanPage(): { slop: PageSlop[]; roots: ShadowRoot[] } {
       const last = nodes.findLast(({ start }) => start < found.end)!;
       range.setStart(first.node, found.start - first.start);
       range.setEnd(last.node, Math.min(found.end - last.start, last.node.length));
-      slop.push({ ...found, element: block, range });
+      slop.push({ rule: found.rule, text: found.text, element: block, range });
     }
   };
 
@@ -61,6 +80,8 @@ export function scanPage(): { slop: PageSlop[]; roots: ShadowRoot[] } {
         stretch ??= { text: "", block, nodes: [] };
         stretch.nodes.push({ node, start: stretch.text.length });
         stretch.text += node.data;
+        const colored = parent instanceof ShadowRoot ? parent.host : parent;
+        if (node.data.trim()) texts.set(colored, [...(texts.get(colored) ?? []), node]);
       } else if (node instanceof Element) {
         if (node instanceof HTMLBRElement) {
           if (stretch) stretch.text += " ";
@@ -84,7 +105,8 @@ export function scanPage(): { slop: PageSlop[]; roots: ShadowRoot[] } {
   const visitElement = (element: Element, block: Element) => {
     if (element.matches(FIELDS)) {
       const { value, placeholder } = element as HTMLInputElement;
-      for (const found of findSlop(value || placeholder)) slop.push({ ...found, element });
+      for (const { rule, text } of findSlop(value || placeholder)) slop.push({ rule, text, element });
+      if (value || placeholder) fields.push(element as HTMLInputElement);
       return;
     }
     const root = element.shadowRoot ?? closedRoots.get(element);
@@ -99,5 +121,18 @@ export function scanPage(): { slop: PageSlop[]; roots: ShadowRoot[] } {
 
   if (document.body) visitElement(document.body, document.body);
   flush();
+
+  const everywhere = [document, ...roots];
+  for (const [element, nodes] of texts) {
+    const range = document.createRange();
+    range.setStartBefore(nodes[0]);
+    range.setEndAfter(nodes.at(-1)!);
+    const contrast = colors.check(element, range.getBoundingClientRect(), everywhere);
+    if (contrast) slop.push({ rule: "no-faint-text", text: brief(nodes.map((n) => n.data).join(" ")), contrast, element, range });
+  }
+  for (const field of fields) {
+    const contrast = colors.check(field, field.getBoundingClientRect(), everywhere, field.value ? undefined : "::placeholder");
+    if (contrast) slop.push({ rule: "no-faint-text", text: brief(field.value || field.placeholder), contrast, element: field });
+  }
   return { slop, roots };
 }

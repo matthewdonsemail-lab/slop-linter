@@ -2,7 +2,7 @@ import { locate, type Place } from "./locate.ts";
 import { createOverlay } from "./overlay.ts";
 import { scanPage, watchShadowRoots, type PageSlop } from "./scanPage.ts";
 
-export type LiveSlop = Pick<PageSlop, "rule" | "text"> & Place;
+export type LiveSlop = Pick<PageSlop, "rule" | "text" | "contrast"> & Place;
 
 declare global {
   interface Window {
@@ -36,7 +36,7 @@ function start() {
     const placed = await Promise.all(slop.map(async (s) => ({ ...s, ...(await locate(s.element)) })));
     // A newer scan may have finished first while this one was looking up source lines.
     if (run === latest) overlay.show(placed, roots);
-    const found = placed.map(({ rule, text, component, file, line }) => ({ rule, text, component, file, line }));
+    const found = placed.map(({ rule, text, contrast, component, file, line }) => ({ rule, text, contrast, component, file, line }));
     window.__slopLinterReport?.(found);
     return found;
   }

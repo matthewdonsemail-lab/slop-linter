@@ -4,10 +4,11 @@ import { isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, styleText } from "node:util";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
-import { describe } from "./core/findSlop.ts";
+import { describeContrast } from "./core/contrast.ts";
+import { describe, type SlopRule } from "./core/findSlop.ts";
 import type { LiveSlop } from "./live/auto.ts";
 
-const HELP = `slop-linter: finds AI slop on the page you have running
+const HELP = `slop-linter: finds AI slop and hard-to-read colours on the page you have running
 
   slop-linter scan [url]        open the app in Chrome and mark the slop on it
   slop-linter scan --json       check it once without a window, print JSON, exit 1 if there is slop
@@ -96,7 +97,8 @@ function fromHere(file: string): string {
 
 function print(slop: LiveSlop) {
   const place = slop.file ? `${fromHere(slop.file)}${slop.line ? `:${slop.line}` : ""}` : "";
-  console.log(`  ${styleText("yellow", describe(slop))}  ${styleText("cyan", slop.component)}  ${styleText("dim", place)}`);
+  const said = slop.contrast ? describeContrast(slop.text, slop.contrast) : describe(slop as { rule: SlopRule; text: string });
+  console.log(`  ${styleText("yellow", said)}  ${styleText("cyan", slop.component)}  ${styleText("dim", place)}`);
 }
 
 async function scan(target: string | undefined, { cdp, json }: { cdp?: string; json?: boolean }): Promise<number> {

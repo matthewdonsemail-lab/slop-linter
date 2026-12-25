@@ -16,7 +16,7 @@ function Hero() {
     <section className="section">
       <div className="wrap">
         <h1>
-          In today's <span className="dash">fast-paced</span> world, tools matter.
+          In today's <em>fast-paced</em> world, tools matter.
         </h1>
         <p className="lead">It's not just a tool, it's a movement.</p>
       </div>
@@ -29,6 +29,7 @@ function Features() {
     <Card title="Here's the thing">
       <p>Our platform is a real game changer for busy teams.</p>
       <p>It exports to csv and takes about four seconds.</p>
+      <p className="fine-print">Prices go up in March.</p>
     </Card>
   );
 }
